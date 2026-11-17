@@ -3,28 +3,28 @@ import json
 with open("database.json", encoding="utf-8") as f:
     model = json.load(f)
 
-odpowiedzi = {}
+answers = {}  # odpowiedzi
 
-for klucz, pytanie in model.items():
-    if klucz.startswith("Q"):
-        print(pytanie["text"])
-        for i, odp in enumerate(pytanie["answers"], 1):
-            print(f"  {i}. {odp}")
+for key, question in model.items():  # klucz, pytanie
+    if key.startswith("Q"):
+        print(question["text"])
+        for i, ans in enumerate(question["answers"], 1):  # odp
+            print(f"  {i}. {ans}")
         while True:
-            wybor = input("Wybierz numer: ").strip()
-            if wybor.isdigit() and 1 <= int(wybor) <= len(pytanie["answers"]):
-                odpowiedzi[klucz] = pytanie["answers"][int(wybor) - 1]
+            choice = input("Wybierz numer: ").strip()  # wybor
+            if choice.isdigit() and 1 <= int(choice) <= len(question["answers"]):
+                answers[key] = question["answers"][int(choice) - 1]
                 break
-            print("Nieprawidłowy wybór, spróbuj ponownie.")
+            print("Nieprawidłowy wybór, spróbuj ponownie.")  # Invalid choice, try again
         print()
 
-pasujace = 0
-for regula in model.get("rules", []):
-    if all(odpowiedzi.get(q) == wartosc for q, wartosc in regula["if"].items()):
-        pasujace += 1
-        print("Diagnoza:", regula["then"]["diagnosis"])
-        print("Akcja:", regula["then"]["action"])
+matching = 0  # pasujace
+for rule in model.get("rules", []):  # regula
+    if all(answers.get(q) == value for q, value in rule["if"].items()):  # wartosc
+        matching += 1
+        print("Diagnoza:", rule["then"]["diagnosis"])
+        print("Akcja:", rule["then"]["action"])
         print()
 
-if pasujace == 0:
-    print("Brak rozwiązania skontaktuj się z agentem.")
+if matching == 0:
+    print("Brak rozwiązania skontaktuj się z agentem.")  # brak rozwiazania
